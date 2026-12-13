@@ -3,27 +3,15 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<title>GARAGE</title>
+<title>GARAGE — Собери и прокачай</title>
 <script src="https://telegram.org/js/telegram-web-app.js"></script>
 <style>
   * { margin:0; padding:0; box-sizing:border-box; font-family:-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; }
   :root {
-    --bg: #09090b;
-    --surface: #18181b;
-    --surface-hover: #27272a;
-    --border: #27272a;
-    --text: #fafafa;
-    --text-muted: #a1a1aa;
-    --accent: #ffffff;
-    --accent-text: #09090b;
-    --gold: #eab308;
-    --green: #22c55e;
-    --red: #ef4444;
-    --common: #71717a;
-    --rare: #3b82f6;
-    --epic: #a855f7;
-    --legend: #eab308;
-    --myth: #ef4444;
+    --bg: #09090b; --surface: #18181b; --surface-hover: #27272a; --border: #27272a;
+    --text: #fafafa; --text-muted: #a1a1aa; --accent: #ffffff; --accent-text: #09090b;
+    --gold: #eab308; --green: #22c55e; --red: #ef4444; --purple: #a855f7;
+    --common: #71717a; --rare: #3b82f6; --epic: #a855f7; --legend: #eab308; --myth: #ef4444; --secret: #ff00ff; --ultra: #00ffff;
   }
   body { background:var(--bg); color:var(--text); min-height:100vh; overflow-x:hidden; -webkit-tap-highlight-color:transparent; }
   
@@ -54,7 +42,7 @@
   .view.active { display:block; animation:fade .2s; }
   @keyframes fade { from{opacity:0;} to{opacity:1;} }
 
-  /* CASES */
+  /* CASES & BOXES */
   .cases-header { display:flex; justify-content:space-between; align-items:center; margin-bottom:16px; flex-wrap:wrap; gap:12px; }
   .multi-open-selector { display:flex; gap:2px; background:var(--surface); padding:3px; border-radius:6px; border:1px solid var(--border); }
   .multi-btn { padding:6px 10px; border-radius:4px; border:none; background:transparent; color:var(--text-muted); font-weight:600; cursor:pointer; transition:.15s; font-size:12px; }
@@ -72,6 +60,18 @@
   .case-btn { padding:8px 16px; border-radius:6px; border:none; cursor:pointer;
     font-weight:600; background:var(--accent); color:var(--accent-text); transition:.15s; font-size:13px; }
   .case-btn:disabled { opacity:.3; cursor:not-allowed; }
+
+  /* SHOP */
+  .shop-box { background:var(--surface); border:1px solid var(--border); border-radius:10px; padding:16px; margin-bottom:16px; }
+  .shop-title { font-size:15px; font-weight:700; margin-bottom:12px; display:flex; align-items:center; gap:8px; }
+  .shop-note { font-size:12px; color:var(--text-muted); margin-bottom:12px; }
+  .input-group { display:flex; gap:8px; }
+  .shop-input { flex:1; padding:10px; border-radius:6px; border:1px solid var(--border); background:var(--bg); color:var(--text); font-size:14px; outline:none; }
+  .shop-input:focus { border-color:var(--text-muted); }
+  .shop-btn { padding:10px 16px; border-radius:6px; border:none; background:var(--accent); color:var(--accent-text); font-weight:600; cursor:pointer; }
+  .shop-btn:disabled { opacity:.3; cursor:not-allowed; }
+  .exchange-wrap { display:flex; gap:8px; align-items:center; }
+  .exchange-input { width:80px; padding:10px; border-radius:6px; border:1px solid var(--border); background:var(--bg); color:var(--text); font-size:14px; text-align:center; outline:none; }
 
   /* MODAL */
   .modal { position:fixed; inset:0; background:rgba(0,0,0,.9);
@@ -102,6 +102,8 @@
   .rarity-epic { border-color:var(--epic); }
   .rarity-legend { border-color:var(--legend); }
   .rarity-myth { border-color:var(--myth); }
+  .rarity-secret { border-color:var(--secret); box-shadow:0 0 10px rgba(255,0,255,0.3); }
+  .rarity-ultra { border-color:var(--ultra); box-shadow:0 0 15px rgba(0,255,255,0.5); }
 
   .result { font-size:16px; font-weight:600; text-align:center; margin-bottom:20px; min-height:24px; line-height:1.4; flex:1; display:flex; flex-direction:column; justify-content:center; align-items:center; }
   .result .part-emoji { font-size:48px; margin-bottom:8px; }
@@ -124,7 +126,7 @@
   .multi-result-item button { width:100%; padding:6px; border-radius:4px; border:none; background:var(--surface-hover); color:var(--text); font-size:11px; font-weight:600; cursor:pointer; margin-top:4px; }
   .multi-result-item button:hover { background:var(--border); }
 
-  /* BUILD */
+  /* BUILD & TUNING */
   .build-layout { display:flex; flex-direction:column; gap:16px; }
   .missing-panel { background:var(--surface); border:1px solid var(--border); border-radius:10px; padding:16px; }
   .missing-panel h3 { font-size:14px; margin-bottom:12px; display:flex; justify-content:space-between; align-items:center; color:var(--text-muted); }
@@ -151,11 +153,13 @@
   .action-btn:disabled { opacity:.3; cursor:not-allowed; }
   .action-btn.primary { background:var(--green); border-color:var(--green); color:#fff; }
   .action-btn.danger { background:transparent; border-color:var(--red); color:var(--red); }
+  .action-btn.tg { background:#2AABEE; border-color:#2AABEE; color:#fff; }
 
   .parts-grid { display:grid; grid-template-columns:repeat(2, 1fr); gap:8px; margin-top:16px; }
   .part-card { background:var(--surface); border:1px solid var(--border); border-radius:8px;
     padding:12px; text-align:center; transition:.15s; }
   .part-card.have { border-color:var(--green); }
+  .part-card.installed { border-color:var(--gold); background:rgba(234,179,8,0.05); }
   .part-emoji-big { font-size:28px; margin-bottom:4px; }
   .part-name { font-weight:600; font-size:12px; margin-bottom:2px; }
   .part-count { font-size:11px; color:var(--text-muted); margin-bottom:8px; }
@@ -165,7 +169,7 @@
   .part-dissasemble:hover { border-color:var(--gold); color:var(--gold); }
   .part-dissasemble:disabled { opacity:.3; cursor:not-allowed; }
 
-  /* DISMANTLE MODAL */
+  /* DISMANTLE & TUNING MODAL */
   .dismantle-list { display:flex; flex-direction:column; gap:8px; margin:16px 0; }
   .dismantle-item { display:flex; align-items:center; justify-content:space-between;
     background:var(--surface); padding:10px 12px; border-radius:8px; border:1px solid var(--border); }
@@ -173,7 +177,11 @@
   .dismantle-item .rar-name { color:var(--text-muted); font-weight:400; font-size:12px; margin-left:4px; }
   .dismantle-item button { padding:6px 12px; border-radius:4px; border:none;
     background:var(--surface-hover); color:var(--text); font-weight:600; cursor:pointer; font-size:12px; }
-  .dismantle-item button:hover { background:var(--border); }
+
+  /* COLOR PICKER */
+  .color-grid { display:grid; grid-template-columns:repeat(5, 1fr); gap:8px; margin:16px 0; }
+  .color-swatch { aspect-ratio:1; border-radius:8px; border:2px solid transparent; cursor:pointer; }
+  .color-swatch:hover { border-color:var(--text-muted); }
 
   /* GARAGE */
   .garage-hero { background:var(--surface); border:1px solid var(--border); border-radius:10px;
@@ -200,7 +208,7 @@
   .choice-sell { background:var(--gold); color:#000; }
   .choice-keep { background:var(--surface-hover); color:var(--text); border:1px solid var(--border); }
 
-  /* RACE */
+  /* RACE (DRAG) */
   .race-box { background:var(--surface); border:1px solid var(--border); border-radius:10px;
     padding:20px; max-width:600px; margin:0 auto; }
   .race-box h2 { margin-bottom:4px; text-align:center; font-size:18px; }
@@ -234,9 +242,20 @@
   .race-result { margin-top:16px; font-size:13px; font-weight:500; min-height:30px; line-height:1.5;
     background:var(--bg); border-radius:8px; padding:12px; }
 
-  /* QUESTS */
-  .quests-header { display:flex; justify-content:space-between; align-items:center;
-    margin-bottom:16px; flex-wrap:wrap; gap:8px; }
+  /* DRAG ANIMATION */
+  #dragTrack { display:none; margin-top:20px; background:#000; border-radius:8px; padding:20px; position:relative; height:160px; overflow:hidden; border:1px solid var(--border); }
+  .drag-lane { position:relative; height:60px; margin-bottom:20px; border-bottom:2px dashed #333; }
+  .drag-car { position:absolute; top:0; left:0; transition:left 3s linear; display:flex; flex-direction:column; align-items:center; }
+  .drag-car svg { width:80px; height:auto; transform:rotate(90deg); }
+  .drag-label { font-size:10px; font-weight:700; color:#fff; margin-top:5px; background:rgba(0,0,0,0.5); padding:2px 6px; border-radius:4px; }
+  .finish-line { position:absolute; right:20px; top:0; bottom:0; width:4px; background:repeating-linear-gradient(0deg, #fff, #fff 10px, #000 10px, #000 20px); }
+
+  /* TASKS (QUESTS) */
+  .tasks-nav { display:flex; gap:8px; margin-bottom:16px; }
+  .tasks-btn { flex:1; padding:10px; border-radius:8px; border:1px solid var(--border); background:var(--surface); color:var(--text-muted); font-weight:600; cursor:pointer; text-align:center; font-size:13px; }
+  .tasks-btn.active { background:var(--surface-hover); color:var(--text); border-color:var(--text-muted); }
+  
+  .quests-header { display:flex; justify-content:space-between; align-items:center; margin-bottom:16px; flex-wrap:wrap; gap:8px; }
   .quests-title { font-size:16px; font-weight:700; }
   .reset-timer { font-size:11px; color:var(--text-muted); }
   .reset-timer b { color:var(--text); font-weight:600; }
@@ -292,9 +311,11 @@
 
 <div class="tabs">
   <div class="tab active" data-view="cases">Кейсы</div>
+  <div class="tab" data-view="boxes">Боксы</div>
   <div class="tab" data-view="build">Сборка <span class="badge" id="buildBadge" style="display:none;">!</span></div>
   <div class="tab" data-view="garage">Гараж</div>
   <div class="tab" data-view="race">Гонки</div>
+  <div class="tab" data-view="shop">Магазин</div>
   <div class="tab" data-view="quests">Задания <span class="badge" id="questBadge" style="display:none;">0</span></div>
 </div>
 
@@ -311,6 +332,10 @@
     </div>
     <div class="cases-grid" id="casesGrid"></div>
   </div>
+
+  <div class="view" id="view-boxes">
+    <div class="cases-grid" id="boxesGrid"></div>
+  </div>
   
   <div class="view" id="view-build">
     <div class="build-layout">
@@ -324,8 +349,8 @@
   
   <div class="view" id="view-race">
     <div class="race-box">
-      <h2>Гонка с ботом</h2>
-      <p>Выбери машину и ставку.</p>
+      <h2>Драг-гонка</h2>
+      <p>Выбери машину и ставку. Соперник будет случайной мощности.</p>
       <div class="race-car-select" id="raceCarSelect" style="display:none;">
         <label>Машина</label>
         <div class="race-car-chips" id="raceCarChips"></div>
@@ -343,22 +368,59 @@
           <button class="quick-bet" data-bet="all">ВСЁ</button>
         </div>
       </div>
+      
+      <div id="dragTrack">
+        <div class="drag-lane">
+          <div class="drag-car" id="dragCar1"></div>
+          <div class="finish-line"></div>
+        </div>
+        <div class="drag-lane">
+          <div class="drag-car" id="dragCar2"></div>
+          <div class="finish-line"></div>
+        </div>
+        <div id="dragStatus" style="text-align:center; color:var(--gold); font-weight:700; font-size:14px; margin-top:10px;"></div>
+      </div>
+
       <div class="race-info" id="raceInfo"></div>
-      <button class="race-btn" id="raceBtn">Погнали</button>
+      <button class="race-btn" id="raceBtn">Начать заезд</button>
       <div class="race-result" id="raceResult"></div>
+    </div>
+  </div>
+
+  <div class="view" id="view-shop">
+    <div class="shop-box">
+      <div class="shop-title">🎁 Промокод</div>
+      <div class="shop-note">Промокоды можете найти в телеграм канале</div>
+      <div class="input-group">
+        <input type="text" class="shop-input" id="promoInput" placeholder="Введите промокод...">
+        <button class="shop-btn" id="promoBtn">Активировать</button>
+      </div>
+    </div>
+    <div class="shop-box">
+      <div class="shop-title">🔑 Обмен ключей</div>
+      <div class="shop-note">Курс: 1 ключ = 15 000 💵</div>
+      <div class="exchange-wrap">
+        <input type="number" class="exchange-input" id="exchangeInput" value="1" min="1">
+        <button class="shop-btn" id="exchangeBtn">Обменять</button>
+      </div>
     </div>
   </div>
   
   <div class="view" id="view-quests">
+    <div class="tasks-nav">
+      <button class="tasks-btn active" data-task="daily">Дейлики</button>
+      <button class="tasks-btn" data-task="weekly">Недельные</button>
+      <button class="tasks-btn" data-task="seasonal">Сезонные</button>
+    </div>
     <div class="quests-header">
-      <div class="quests-title">Задания</div>
-      <div class="reset-timer">Сброс: <b id="resetTimer">--:--:--</b></div>
+      <div class="quests-title" id="tasksTitle">Ежедневные задания</div>
+      <div class="reset-timer" id="tasksTimerContainer">Сброс: <b id="resetTimer">--:--:--</b></div>
     </div>
     <div class="quests-grid" id="questsGrid"></div>
   </div>
 </main>
 
-<!-- Модалка открытия кейса -->
+<!-- Модалка открытия кейса/бокса -->
 <div class="modal" id="modal">
   <div class="modal-content">
     <div class="modal-header">
@@ -378,7 +440,7 @@
   </div>
 </div>
 
-<!-- Модалка разбора деталей -->
+<!-- Модалка разбора/тюнинга/кастомизации -->
 <div class="modal" id="dismantleModal">
   <div class="modal-content" style="max-width:400px; height:auto;">
     <div class="modal-header">
@@ -401,7 +463,6 @@ if (window.Telegram && window.Telegram.WebApp) {
 }
 
 /* ================= API SYNC ================= */
-// ВАЖНО: ЗАМЕНИ НА СВОЙ URL ПОСЛЕ ДЕПЛОЯ НА RENDER
 const API_URL = "https://my-car-v37o.onrender.com"; 
 let syncTimeout = null;
 let isLoadedFromServer = false;
@@ -448,11 +509,13 @@ function syncToServer() {
 
 /* ================= DATA ================= */
 const RARITIES = {
-  common:{ name:'Обычная', weight:55, color:'#71717a', sellMult:1, buildBonus:0 },
-  rare:{ name:'Редкая', weight:27, color:'#3b82f6', sellMult:2.2, buildBonus:200 },
-  epic:{ name:'Эпическая', weight:12, color:'#a855f7', sellMult:5, buildBonus:800 },
-  legend:{ name:'Легендарная', weight:5, color:'#eab308', sellMult:12, buildBonus:4000 },
-  myth:{ name:'Мифическая', weight:1, color:'#ef4444', sellMult:30, buildBonus:15000 }
+  common: { name:'Обычная', color:'#71717a', sellMult:1, buildBonus:0 },
+  rare:   { name:'Редкая', color:'#3b82f6', sellMult:2.2, buildBonus:200 },
+  epic:   { name:'Эпическая', color:'#a855f7', sellMult:5, buildBonus:800 },
+  legend: { name:'Легендарная', color:'#eab308', sellMult:12, buildBonus:4000 },
+  myth:   { name:'Мифическая', color:'#ef4444', sellMult:30, buildBonus:15000 },
+  secret: { name:'Секретная', color:'#ff00ff', sellMult:100, buildBonus:50000 },
+  ultra:  { name:'Ультра', color:'#00ffff', sellMult:500, buildBonus:200000 }
 };
 
 const PART_DEFS = [
@@ -464,33 +527,87 @@ const PART_DEFS = [
   { id:'paint',    name:'Покраска',  emoji:'🎨' }
 ];
 
-const PART_NEEDED = 1;
-const DISMANTLE_PRICE = { common:20, rare:50, epic:120, legend:300, myth:800 };
-const LIMITED_CHANCE = 0.15;
-const LIMITED_SELL_PRICE = 300000;
+const BASE_PRICE = { 
+    common: 25, rare: 150, epic: 15000, legend: 75000, myth: 250000, 
+    secret: 1000000, ultra: 3000000 
+};
+
+const LIMITED_CHANCE = 0.03;
+const LIMITED_SELL_PRICE = 150000;
 
 const CARS = [
   { id:'phantom', name:'Фантом', tier:1, desc:'Классический muscle car', base:{speed:55,power:60,control:50}, color:'#ef4444', svgType:'muscle' },
   { id:'ronin', name:'Ронин', tier:2, desc:'Агрессивное купе', base:{speed:70,power:72,control:68}, color:'#3b82f6', svgType:'coupe' },
   { id:'kaiser', name:'Кайзер', tier:3, desc:'Длиннокапотный GT', base:{speed:82,power:85,control:78}, color:'#a855f7', svgType:'gt' },
   { id:'venom', name:'Веном', tier:4, desc:'Клин', base:{speed:92,power:90,control:88}, color:'#eab308', svgType:'wedge' },
-  { id:'titan', name:'Титан', tier:5, desc:'Гиперкар', base:{speed:100,power:100,control:95}, color:'#22c55e', svgType:'hyper' }
+  { id:'titan', name:'Титан', tier:5, desc:'Гиперкар', base:{speed:100,power:100,control:95}, color:'#22c55e', svgType:'hyper' },
+  { id:'phantomx', name:'Фантом-X', tier:6, desc:'Киберпанк', base:{speed:110,power:115,control:100}, color:'#00ffff', svgType:'hyper' },
+  { id:'stealth', name:'Стелс', tier:7, desc:'Невидимка', base:{speed:120,power:120,control:115}, color:'#333333', svgType:'wedge' },
+  { id:'vulkan', name:'Вулкан', tier:8, desc:'Огонь', base:{speed:130,power:135,control:125}, color:'#ff4500', svgType:'gt' },
+  { id:'apex', name:'Апекс', tier:9, desc:'Космос', base:{speed:145,power:140,control:140}, color:'#8a2be2', svgType:'coupe' },
+  { id:'overlord', name:'Оверлорд', tier:10, desc:'Финальный босс', base:{speed:160,power:160,control:155}, color:'#ffd700', svgType:'muscle' },
+  // Эксклюзивные тачки из боксов
+  { id:'clippy', name:'Clippy', tier:11, desc:'Копия Aventador', base:{speed:180,power:180,control:175}, color:'#ff00ff', svgType:'wedge', exclusive: true },
+  { id:'supply', name:'Supply', tier:12, desc:'Копия Urus', base:{speed:200,power:200,control:195}, color:'#00ffff', svgType:'gt', exclusive: true },
+  { id:'uhlenhaut', name:'Uhlenhaut', tier:13, desc:'Копия 300 SLR 1955', base:{speed:230,power:230,control:220}, color:'#ffd700', svgType:'coupe', exclusive: true }
 ];
 
 const CASES = [
   { id:'basic',   name:'Обычный кейс',   icon:'📦', price:100, currency:'coins', desc:'Обычные и редкие детали' },
-  { id:'rare',    name:'Редкий кейс',    icon:'🎁', price:300, currency:'coins', desc:'Шанс на эпические детали' },
+  { id:'rare',    name:'Редкий кейс',    icon:'🎁', price:500, currency:'coins', desc:'Шанс на эпические детали' },
+  { id:'epic',    name:'Эпический кейс', icon:'💎', price:5000, currency:'coins', desc:'Эпик и легендарки' },
+  { id:'legend',  name:'Легендарный',    icon:'🏆', price:20000, currency:'coins', desc:'Много легендарок' },
+  { id:'mythic',  name:'Мифический',     icon:'👑', price:50000, currency:'coins', desc:'Шанс на мифическую деталь' },
   { id:'premium', name:'Премиум кейс',   icon:'💎', price:2,   currency:'keys',  desc:'Гарантия эпика или выше' },
-  { id:'mythic',  name:'Мифический кейс', icon:'👑', price:5,  currency:'keys',  desc:'Шанс на мифическую деталь' }
+  { id:'secret1', name:'Секретный кейс I', icon:'🌟', price:100000, currency:'coins', desc:'Шанс на Секретную деталь' },
+  { id:'secret2', name:'Секретный кейс II', icon:'🔥', price:500000, currency:'coins', desc:'Хаос, Бездна, Сингулярность' },
+  { id:'secret3', name:'Секретный кейс III', icon:'💀', price:1000000, currency:'coins', desc:'Шанс на Ультра деталь (5%)' }
 ];
 
-const QUEST_DEFS = [
-  { id:'open3',    type:'cases',    target:3, icon:'📦', desc:'Открой 3 кейса',       reward:{coins:0,   keys:2} },
-  { id:'open10',   type:'cases',    target:10,icon:'🎁', desc:'Открой 10 кейсов',     reward:{coins:500, keys:0} },
-  { id:'win3',     type:'wins',     target:3, icon:'🏁', desc:'Выиграй 3 гонки',      reward:{coins:300, keys:0} },
-  { id:'win10',    type:'wins',     target:10,icon:'🏆', desc:'Выиграй 10 гонок',     reward:{coins:0,   keys:5} },
-  { id:'assemble', type:'assembled',target:1, icon:'🔧', desc:'Собери любую машину',  reward:{coins:0,   keys:3} }
+const BOXES = [
+  { id:'lim', name:'Limited', icon:'🎁', price:30, carId:'clippy', carPrice:15000000 },
+  { id:'prem', name:'Premium', icon:'💎', price:50, carId:'supply', carPrice:20000000 },
+  { id:'lux', name:'Luxe', icon:'👑', price:75, carId:'uhlenhaut', carPrice:30000000 }
 ];
+
+const PROMOCODES = {
+    "GARAGE2024": { coins: 50000, keys: 5 },
+    "WELCOME": { coins: 10000, keys: 1 },
+    "BOOST": { coins: 0, keys: 10 },
+    "MEGA": { coins: 100000, keys: 0 },
+    "SECRET": { coins: 5000, keys: 3 },
+    "SPEED": { coins: 20000, keys: 2 },
+    "TURBO": { coins: 0, keys: 5 },
+    "NITRO": { coins: 15000, keys: 0 },
+    "DRIFT": { coins: 25000, keys: 1 },
+    "RACER": { coins: 30000, keys: 0 },
+    "KING": { coins: 50000, keys: 0 },
+    "LORD": { coins: 0, keys: 15 },
+    "GOD": { coins: 100000, keys: 10 },
+    "FREE": { coins: 5000, keys: 0 },
+    "LUCK": { coins: 0, keys: 3 },
+    "CAR": { coins: 10000, keys: 0 },
+    "FAST": { coins: 20000, keys: 1 },
+    "GOLD": { coins: 40000, keys: 0 },
+    "SUPER": { coins: 0, keys: 7 },
+    "TOP": { coins: 50000, keys: 5 }
+};
+
+const QUEST_DEFS = {
+  daily: [
+    { id:'d1', type:'cases', target:3, icon:'📦', desc:'Открой 3 кейса', reward:{coins:2000, keys:0} },
+    { id:'d2', type:'wins', target:3, icon:'🏁', desc:'Выиграй 3 гонки', reward:{coins:0, keys:2} },
+    { id:'d3', type:'assembled', target:1, icon:'🔧', desc:'Собери любую машину', reward:{coins:5000, keys:0} }
+  ],
+  weekly: [
+    { id:'w1', type:'cases', target:50, icon:'🎁', desc:'Открой 50 кейсов', reward:{coins:0, keys:10} },
+    { id:'w2', type:'wins', target:15, icon:'🏆', desc:'Выиграй 15 гонок', reward:{coins:0, keys:15} }
+  ],
+  seasonal: [
+    { id:'s1', type:'cases', target:500, icon:'👑', desc:'Открой 500 кейсов', reward:{coins:0, keys:100} },
+    { id:'s2', type:'wins', target:100, icon:'⭐', desc:'Выиграй 100 гонок', reward:{coins:0, keys:150} }
+  ]
+};
 
 /* ================= STATE ================= */
 let state = {
@@ -501,40 +618,105 @@ let state = {
   activeGarageIdx: 0,
   pendingChoice: null,
   selectedRaceIdx: 0,
-  quests:{ dayKey:null, progress:{}, claimed:{} },
+  quests:{ 
+      daily: { dayKey:null, progress:{}, claimed:{} },
+      weekly: { weekKey:null, progress:{}, claimed:{} },
+      seasonal: { seasonKey:null, progress:{}, claimed:{} }
+  },
   level: 1,
   levelProgress: 0,
   levelTarget: 5,
-  multiCount: 1
+  multiCount: 1,
+  subscribed: false,
+  usedPromos: [],
+  boxCooldowns: {},
+  boxQueue: []
 };
 try{
-  const saved = JSON.parse(localStorage.getItem('garage_save_v10'));
+  const saved = JSON.parse(localStorage.getItem('garage_save_v18'));
   if(saved){
     Object.assign(state, saved);
-    state.quests = saved.quests || { dayKey:null, progress:{}, claimed:{} };
+    if(!state.quests.daily) state.quests = { daily: { dayKey:null, progress:{}, claimed:{} }, weekly: { weekKey:null, progress:{}, claimed:{} }, seasonal: { seasonKey:null, progress:{}, claimed:{} } };
     if(!Array.isArray(state.garage)) state.garage = [];
+    if(!Array.isArray(state.usedPromos)) state.usedPromos = [];
+    if(!state.boxCooldowns) state.boxCooldowns = {};
+    if(!state.boxQueue) state.boxQueue = [];
   }
 }catch(e){}
 function save(){ 
-    try{ localStorage.setItem('garage_save_v10', JSON.stringify(state)); }catch(e){} 
+    try{ localStorage.setItem('garage_save_v18', JSON.stringify(state)); }catch(e){} 
     syncToServer();
 }
 
 /* ================= PARTS ================= */
 function ensureParts(){ PART_DEFS.forEach(p=>{ if(!state.parts[p.id]) state.parts[p.id] = {}; }); }
 ensureParts();
-function addPart(id, rarity){
+function addPart(id, rarity, durability){
   if(!state.parts[id]) state.parts[id] = {};
-  state.parts[id][rarity] = (state.parts[id][rarity] || 0) + 1;
+  if(!state.parts[id][rarity]) state.parts[id][rarity] = {};
+  if(!state.parts[id][rarity][durability]) state.parts[id][rarity][durability] = 0;
+  state.parts[id][rarity][durability]++;
 }
-function totalParts(id){ const o = state.parts[id] || {}; return Object.values(o).reduce((a,b)=>a+b,0); }
-function hasPart(id){ return totalParts(id) >= PART_NEEDED; }
-function hasAllParts(){ return PART_DEFS.every(p => hasPart(p.id)); }
-function hasAnyPart(){ return PART_DEFS.some(p => totalParts(p.id) > 0); }
+function totalParts(id){ 
+  const o = state.parts[id] || {}; 
+  let total = 0;
+  for(const rar in o){
+    for(const dur in o[rar]){
+      total += o[rar][dur];
+    }
+  }
+  return total;
+}
 function bestRarityOf(id){
   const o = state.parts[id] || {};
-  for(const r of ['myth','legend','epic','rare','common']) if((o[r]||0)>0) return r;
+  for(const r of ['ultra','secret','myth','legend','epic','rare','common']) if(o[r]) return r;
   return null;
+}
+
+function getPartPrice(rarity, durability) {
+    if (rarity === 'common' || rarity === 'rare') {
+        return BASE_PRICE[rarity];
+    }
+    return Math.floor(BASE_PRICE[rarity] * (1 - durability / 100));
+}
+function getPartBonus(rarity, durability) {
+    if (rarity === 'common' || rarity === 'rare') {
+        return RARITIES[rarity].buildBonus;
+    }
+    return Math.floor(RARITIES[rarity].buildBonus * (1 - durability / 100));
+}
+
+/* ================= TUNING SYSTEM ================= */
+function calcCarStats(entry){
+  const def = CARS.find(c=>c.id === entry.carId) || CARS[0];
+  let bonus = 0;
+  if(entry.installed){
+    PART_DEFS.forEach(p=>{
+      const inst = entry.installed[p.id];
+      if(inst && inst.rarity) {
+          bonus += getPartBonus(inst.rarity, inst.durability);
+      }
+    });
+  }
+  const limitedBonus = entry.limited ? 1.5 : 1;
+  
+  return {
+    speed:   Math.round(def.base.speed * (1 + bonus/100) * limitedBonus),
+    power:   Math.round(def.base.power * (1 + bonus/100) * limitedBonus),
+    control: Math.round(def.base.control * (1 + bonus/100) * limitedBonus)
+  };
+}
+function carPowerEntry(entry){
+  const s = calcCarStats(entry);
+  return s.speed + s.power + s.control;
+}
+
+function checkFullTuning(entry) {
+    if(!entry.installed) return false;
+    return PART_DEFS.every(p => {
+        const r = entry.installed[p.id];
+        return r && (r.rarity === 'secret' || r.rarity === 'ultra');
+    });
 }
 
 /* ================= LEVEL SYSTEM ================= */
@@ -560,80 +742,76 @@ function updateLevelUI() {
 
 function currentCarDef(){ return CARS[state.currentTier] || CARS[CARS.length-1]; }
 
-/* ================= GARAGE CAR STATS ================= */
-function carStats(entry){
-  const def = CARS.find(c=>c.id === entry.carId) || CARS[0];
-  const mult = 1 + (entry.level-1)*0.2;
-  let bonus = 0;
-  PART_DEFS.forEach(p=>{
-    const r = (entry.buildRarities && entry.buildRarities[p.id]) || 'common';
-    bonus += RARITIES[r].sellMult * 3;
-  });
-  const limitedBonus = entry.limited ? 1.15 : 1;
-  return {
-    speed:   Math.round((def.base.speed + bonus) * mult * limitedBonus),
-    power:   Math.round((def.base.power + bonus) * mult * limitedBonus),
-    control: Math.round((def.base.control + bonus) * mult * limitedBonus)
-  };
-}
-function carPowerEntry(entry){
-  const s = carStats(entry);
-  return s.speed + s.power + s.control;
-}
-
 /* ================= QUESTS ================= */
-function todayKey(){
+let activeTaskTab = 'daily';
+
+function getTodayKey(){
   const d = new Date();
   return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
 }
-function msUntilReset(){
-  const now = new Date();
-  const next = new Date(now.getFullYear(), now.getMonth(), now.getDate()+1, 0,0,0,0);
-  return next - now;
+function getWeekKey(){
+  const d = new Date();
+  const day = d.getDay() || 7;
+  d.setDate(d.getDate() - day + 1); 
+  return `W-${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
 }
+function getSeasonKey(){
+  const d = new Date();
+  const q = Math.floor(d.getMonth() / 3) + 1;
+  return `S-${d.getFullYear()}-Q${q}`;
+}
+
 function ensureQuestsFresh(){
-  const today = todayKey();
-  if(state.quests.dayKey !== today){
-    state.quests.dayKey = today;
-    state.quests.progress = {}; state.quests.claimed = {};
-    QUEST_DEFS.forEach(q => { state.quests.progress[q.id] = 0; state.quests.claimed[q.id] = false; });
-    save();
+  const t = getTodayKey();
+  const w = getWeekKey();
+  const s = getSeasonKey();
+  
+  if(state.quests.daily.dayKey !== t){
+    state.quests.daily = { dayKey: t, progress: {}, claimed: {} };
+    QUEST_DEFS.daily.forEach(q => { state.quests.daily.progress[q.id] = 0; state.quests.daily.claimed[q.id] = false; });
   }
+  if(state.quests.weekly.weekKey !== w){
+    state.quests.weekly = { weekKey: w, progress: {}, claimed: {} };
+    QUEST_DEFS.weekly.forEach(q => { state.quests.weekly.progress[q.id] = 0; state.quests.weekly.claimed[q.id] = false; });
+  }
+  if(state.quests.seasonal.seasonKey !== s){
+    state.quests.seasonal = { seasonKey: s, progress: {}, claimed: {} };
+    QUEST_DEFS.seasonal.forEach(q => { state.quests.seasonal.progress[q.id] = 0; state.quests.seasonal.claimed[q.id] = false; });
+  }
+  save();
 }
+
 function addQuestProgress(type, amount=1){
   ensureQuestsFresh();
   let ch = false;
-  QUEST_DEFS.forEach(q => {
-    if(q.type === type && !state.quests.claimed[q.id]){
-      const cur = state.quests.progress[q.id] || 0;
-      const next = Math.min(q.target, cur + amount);
-      if(next !== cur){ state.quests.progress[q.id] = next; ch = true; }
-    }
+  ['daily','weekly','seasonal'].forEach(cat => {
+      QUEST_DEFS[cat].forEach(q => {
+        if(q.type === type && !state.quests[cat].claimed[q.id]){
+          const cur = state.quests[cat].progress[q.id] || 0;
+          const next = Math.min(q.target, cur + amount);
+          if(next !== cur){ state.quests[cat].progress[q.id] = next; ch = true; }
+        }
+      });
   });
   if(ch){ save(); renderQuests(); updateQuestBadge(); }
 }
-function isQuestReady(q){ return (state.quests.progress[q.id] || 0) >= q.target && !state.quests.claimed[q.id]; }
-function isQuestClaimed(q){ return !!state.quests.claimed[q.id]; }
-function claimQuest(id){
-  ensureQuestsFresh();
-  const q = QUEST_DEFS.find(x=>x.id===id);
-  if(!q || !isQuestReady(q)) return;
-  state.quests.claimed[id] = true;
-  if(q.reward.coins) state.coins += q.reward.coins;
-  if(q.reward.keys)  state.keys  += q.reward.keys;
-  save(); updateBalance(); renderQuests(); updateQuestBadge(); renderCases();
-  const rwd = [];
-  if(q.reward.coins) rwd.push(`💵 ${q.reward.coins}`);
-  if(q.reward.keys)  rwd.push(`🔑 ${q.reward.keys}`);
-  toast(`+${rwd.join(' +')}`);
-}
+
 function renderQuests(){
   ensureQuestsFresh();
   const grid = document.getElementById('questsGrid');
-  grid.innerHTML = QUEST_DEFS.map(q => {
-    const cur = state.quests.progress[q.id] || 0;
-    const claimed = isQuestClaimed(q);
-    const ready = isQuestReady(q);
+  const defs = QUEST_DEFS[activeTaskTab];
+  
+  document.querySelectorAll('.tasks-btn').forEach(b => b.classList.toggle('active', b.dataset.task === activeTaskTab));
+  document.getElementById('tasksTitle').textContent = activeTaskTab === 'daily' ? 'Ежедневные' : activeTaskTab === 'weekly' ? 'Недельные' : 'Сезонные';
+  
+  if(activeTaskTab === 'daily') document.getElementById('tasksTimerContainer').style.display = 'block';
+  else if(activeTaskTab === 'weekly') document.getElementById('tasksTimerContainer').style.display = 'none'; 
+  else document.getElementById('tasksTimerContainer').style.display = 'none';
+
+  grid.innerHTML = defs.map(q => {
+    const cur = state.quests[activeTaskTab].progress[q.id] || 0;
+    const claimed = state.quests[activeTaskTab].claimed[q.id];
+    const ready = cur >= q.target && !claimed;
     const pct = Math.min(100, Math.round(cur / q.target * 100));
     let rewardHtml = '';
     if(q.reward.coins) rewardHtml += `<span class="reward-badge reward-coins">💵 +${q.reward.coins}</span>`;
@@ -647,58 +825,153 @@ function renderQuests(){
       <div class="quest-desc">${q.desc}</div>
       <div class="quest-progress-bar"><div class="quest-progress-fill" style="width:${pct}%"></div></div>
       <div class="quest-progress-text"><span>${cur} / ${q.target}</span><span>${pct}%</span></div>
-      <button class="claim-btn ${btnClass}" data-claim="${q.id}" ${dis?'disabled':''}>${btnText}</button>
+      <button class="claim-btn ${btnClass}" data-cat="${activeTaskTab}" data-claim="${q.id}" ${dis?'disabled':''}>${btnText}</button>
     </div>`;
   }).join('');
-  grid.onclick = (e)=>{ const b = e.target.closest('[data-claim]'); if(b && !b.disabled) claimQuest(b.dataset.claim); };
+  
+  grid.onclick = (e)=>{ 
+      const b = e.target.closest('[data-claim]'); 
+      if(b && !b.disabled) claimQuest(b.dataset.cat, b.dataset.claim); 
+  };
 }
+
+function claimQuest(cat, id){
+  ensureQuestsFresh();
+  const q = QUEST_DEFS[cat].find(x=>x.id===id);
+  if(!q) return;
+  const cur = state.quests[cat].progress[id] || 0;
+  if(cur < q.target || state.quests[cat].claimed[id]) return;
+  
+  state.quests[cat].claimed[id] = true;
+  if(q.reward.coins) state.coins += q.reward.coins;
+  if(q.reward.keys)  state.keys  += q.reward.keys;
+  save(); updateBalance(); renderQuests(); updateQuestBadge(); renderCases();
+  
+  const rwd = [];
+  if(q.reward.coins) rwd.push(`💵 ${q.reward.coins}`);
+  if(q.reward.keys)  rwd.push(`🔑 ${q.reward.keys}`);
+  toast(`+${rwd.join(' +')}`);
+}
+
 function updateQuestBadge(){
   const b = document.getElementById('questBadge');
-  const r = QUEST_DEFS.filter(q => isQuestReady(q)).length;
+  let r = 0;
+  ['daily','weekly','seasonal'].forEach(cat => {
+      QUEST_DEFS[cat].forEach(q => {
+          if((state.quests[cat].progress[q.id] || 0) >= q.target && !state.quests[cat].claimed[q.id]) r++;
+      });
+  });
   if(r>0){ b.textContent=r; b.style.display='flex'; } else b.style.display='none';
 }
+
+document.querySelectorAll('.tasks-btn').forEach(btn => {
+    btn.onclick = () => {
+        activeTaskTab = btn.dataset.task;
+        renderQuests();
+    };
+});
+
 function updateResetTimer(){
   const el = document.getElementById('resetTimer');
   if(!el) return;
-  let ms = msUntilReset();
+  const now = new Date();
+  const next = new Date(now.getFullYear(), now.getMonth(), now.getDate()+1, 0,0,0,0);
+  const ms = next - now;
   const h = Math.floor(ms/3600000);
   const m = Math.floor((ms%3600000)/60000);
   const s = Math.floor((ms%60000)/1000);
   el.textContent = `${String(h).padStart(2,'0')}:${String(m).padStart(2,'0')}:${String(s).padStart(2,'0')}`;
 }
-setInterval(()=>{
-  updateResetTimer();
-  if(state.quests.dayKey !== todayKey()){ ensureQuestsFresh(); renderQuests(); updateQuestBadge(); }
-}, 1000);
+setInterval(updateResetTimer, 1000);
 
 /* ================= RANDOM ================= */
-function rollRarity(){
-  const total = Object.values(RARITIES).reduce((s,r)=>s+r.weight,0);
-  let r = Math.random()*total;
-  for(const [k,v] of Object.entries(RARITIES)){ r -= v.weight; if(r<=0) return k; }
+function rollRarity(caseId){
+  if(caseId === 'basic') {
+    const r = Math.random() * 100;
+    if(r < 75) return 'common';
+    if(r < 95) return 'rare';
+    return 'epic';
+  }
+  if(caseId === 'rare') {
+    const r = Math.random() * 100;
+    if(r < 50) return 'common';
+    if(r < 80) return 'rare';
+    if(r < 95) return 'epic';
+    return 'legend';
+  }
+  if(caseId === 'epic') {
+    const r = Math.random() * 100;
+    if(r < 40) return 'rare';
+    if(r < 80) return 'epic';
+    if(r < 95) return 'legend';
+    return 'myth';
+  }
+  if(caseId === 'legend') {
+    const r = Math.random() * 100;
+    if(r < 30) return 'epic';
+    if(r < 70) return 'legend';
+    return 'myth';
+  }
+  if(caseId === 'mythic') {
+    const r = Math.random() * 100;
+    if(r < 50) return 'legend';
+    if(r < 90) return 'myth';
+    return 'secret';
+  }
+  
+  if(caseId === 'secret1') {
+    const r = Math.random() * 100;
+    if(r < 5) return 'secret';
+    if(r < 50) return 'myth';
+    return 'legend';
+  }
+  if(caseId === 'secret2') {
+    const r = Math.random() * 100;
+    if(r < 15) return 'secret';
+    if(r < 60) return 'myth';
+    return 'legend';
+  }
+  if(caseId === 'secret3') {
+    const r = Math.random() * 100;
+    if(r < 5) return 'ultra';
+    if(r < 30) return 'secret';
+    return 'myth';
+  }
   return 'common';
 }
+
+function rollDurability(casePrice, rarity) {
+    if (rarity === 'common' || rarity === 'rare') return 0;
+    let baseWear = 0;
+    if (casePrice < 1000) baseWear = 70;
+    else if (casePrice < 20000) baseWear = 50;
+    else if (casePrice < 100000) baseWear = 20;
+    else baseWear = 0;
+    if (rarity === 'epic' && casePrice < 1000) baseWear += 20;
+    if (rarity === 'legend' && casePrice < 20000) baseWear += 20;
+    let finalWear = baseWear + (Math.random() * 30 - 15);
+    finalWear = Math.max(0, Math.min(90, finalWear));
+    return Math.round(finalWear / 10) * 10;
+}
+
 function pickPart(){ return PART_DEFS[Math.floor(Math.random()*PART_DEFS.length)]; }
+
 function generateRoulette(caseId, count){
-  const boost = { basic:1, rare:1.5, premium:3, mythic:6 }[caseId] || 1;
+  const caseInfo = CASES.find(c=>c.id === caseId);
+  const casePrice = caseInfo ? (caseInfo.currency === 'coins' ? caseInfo.price : 50000) : 100;
+
   const items = [];
   for(let i=0;i<30;i++){
-    let rar = rollRarity();
-    if(boost>1 && Math.random()<0.4){
-      const order = ['common','rare','epic','legend','myth'];
-      let idx = order.indexOf(rar);
-      idx = Math.min(order.length-1, idx + Math.floor(Math.random()*boost));
-      rar = order[idx];
-    }
-    items.push({ part: pickPart(), rarity: rar });
+    const rar = rollRarity(caseId);
+    const dur = rollDurability(casePrice, rar);
+    items.push({ part: pickPart(), rarity: rar, durability: dur });
   }
   
   const wins = [];
   for(let i=0; i<count; i++) {
-    let winRarity = rollRarity();
-    if(caseId==='premium') winRarity = ['epic','legend','myth'][Math.floor(Math.random()*3)];
-    if(caseId==='mythic')  winRarity = Math.random()<0.3?'myth':'legend';
-    wins.push({ part: pickPart(), rarity: winRarity, claimed: false, sold: false });
+    const rar = rollRarity(caseId);
+    const dur = rollDurability(casePrice, rar);
+    wins.push({ part: pickPart(), rarity: rar, durability: dur, claimed: false, sold: false });
   }
   
   const winIndex = 25;
@@ -715,10 +988,23 @@ function hexA(hex, a){
   return `rgba(${r},${g},${b},${a})`;
 }
 
-function buildCarSVG(carDef, entry=null){
+function buildCarSVG(carDef, entry=null, isTopView=false){
   const assembled = !!entry;
-  const has = (id)=> assembled ? true : hasPart(id);
-  const color = carDef.color;
+  let has = () => true; 
+  if(entry && entry.installed) {
+      has = (id) => !!entry.installed[id];
+  } else if (!entry) {
+      has = () => false; 
+  }
+
+  let color = carDef.color;
+  if(entry && entry.customColor) color = entry.customColor;
+
+  let tintAlpha = 0.1;
+  if(entry && entry.tint) {
+      tintAlpha = 1 - (entry.tint / 100);
+  }
+
   const isLimited = entry && entry.limited;
 
   const stroke = (id)=> has(id) ? color : '#3f3f46';
@@ -727,8 +1013,24 @@ function buildCarSVG(carDef, entry=null){
   const wheelCol = has('wheels') ? '#18181b' : 'transparent';
   const rimCol = has('wheels') ? (isLimited?'#eab308':'#71717a') : '#3f3f46';
 
+  if(isTopView) {
+    const isBot = !entry;
+    const bColor = isBot ? '#a1a1aa' : color;
+    const bTint = isBot ? 0.1 : tintAlpha;
+    
+    return `
+    <svg viewBox="0 0 100 200" xmlns="http://www.w3.org/2000/svg">
+      <rect x="25" y="20" width="50" height="160" rx="20" fill="${bColor}" stroke="${bColor}" stroke-width="2"/>
+      <rect x="35" y="40" width="30" height="30" rx="5" fill="rgba(0,0,0,${bTint})"/>
+      <rect x="30" y="15" width="40" height="15" rx="5" fill="#111"/>
+      <rect x="15" y="40" width="15" height="30" rx="5" fill="#111"/>
+      <rect x="70" y="40" width="15" height="30" rx="5" fill="#111"/>
+      <rect x="15" y="130" width="15" height="30" rx="5" fill="#111"/>
+      <rect x="70" y="130" width="15" height="30" rx="5" fill="#111"/>
+    </svg>`;
+  }
+
   let bodyPath = '', windowPath = '', doorLine = '', headlight = {x:0,y:0}, taillight = {x:0,y:0};
-  
   switch(carDef.svgType){
     case 'muscle':
       bodyPath = "M 30 135 L 50 100 L 120 95 L 160 95 L 190 65 L 260 65 L 310 95 L 370 105 L 380 130 L 380 150 L 360 150 L 320 150 A 30 30 0 0 0 260 150 L 140 150 A 30 30 0 0 0 80 150 L 40 150 L 30 150 Z";
@@ -772,7 +1074,7 @@ function buildCarSVG(carDef, entry=null){
     <ellipse cx="200" cy="165" rx="170" ry="6" fill="rgba(0,0,0,0.5)"/>
     <path d="${bodyPath}" fill="${has('body') ? hexA(isLimited ? '#eab308' : color, 0.1) : 'transparent'}" stroke="${stroke('body')}" stroke-width="2" stroke-dasharray="${dash('body')}" stroke-linejoin="round"/>
     ${has('paint') ? `<path d="${bodyPath}" fill="${isLimited?'#eab308':color}" opacity="0.15" pointer-events="none"/>` : ''}
-    <path d="${windowPath}" fill="${has('interior') ? hexA('#a1a1aa', 0.1) : 'transparent'}" stroke="${stroke('interior')}" stroke-width="1.5" stroke-dasharray="${dash('interior')}" stroke-linejoin="round"/>
+    <path d="${windowPath}" fill="rgba(0,0,0,${tintAlpha})" stroke="${stroke('interior')}" stroke-width="1.5" stroke-dasharray="${dash('interior')}" stroke-linejoin="round"/>
     ${has('interior') ? `<path d="${doorLine}" stroke="#3f3f46" stroke-width="1.5"/>` : ''}
     <rect x="60" y="110" width="50" height="25" rx="4" fill="${fill('engine', 0.1)}" stroke="${stroke('engine')}" stroke-width="1.5" stroke-dasharray="${dash('engine')}"/>
     ${has('engine') ? `<line x1="70" y1="115" x2="70" y2="130" stroke="#3f3f46" stroke-width="2"/><line x1="85" y1="115" x2="85" y2="130" stroke="#3f3f46" stroke-width="2"/><line x1="100" y1="115" x2="100" y2="130" stroke="#3f3f46" stroke-width="2"/>` : ''}
@@ -792,6 +1094,7 @@ function updateBalance(){
   document.getElementById('coins').textContent = state.coins;
   document.getElementById('keys').textContent = state.keys;
 }
+
 function renderCases(){
   const grid = document.getElementById('casesGrid');
   grid.innerHTML = CASES.map(c=>`
@@ -813,6 +1116,39 @@ function canBuy(c){
   return c.currency==='coins' ? state.coins >= totalPrice : state.keys >= totalPrice;
 }
 
+function renderBoxes(){
+  const grid = document.getElementById('boxesGrid');
+  if(state.level < 10){
+      grid.innerHTML = `<div style="text-align:center;padding:40px 20px;color:var(--text-muted);">
+          <h2>🔒</h2>
+          <h3 style="margin-top:10px;">Боксы разблокируются на 10 уровне</h3>
+          <p style="margin-top:10px;font-size:13px;">Твой текущий уровень: ${state.level}</p>
+      </div>`;
+      return;
+  }
+
+  grid.innerHTML = BOXES.map(b=>{
+      const cd = state.boxCooldowns[b.id] || 0;
+      const now = Date.now();
+      let isCD = cd > now;
+      let cdText = isCD ? `Доступно через ${Math.ceil((cd-now)/60000)} мин.` : 'Открыть';
+      
+      return `
+    <div class="case-card">
+      <div class="case-icon">${b.icon}</div>
+      <div class="case-info">
+        <div class="case-name">${b.name}</div>
+        <div class="case-desc">Топ-деталь (50%) или ${CARS.find(c=>c.id===b.carId).name} (50%)</div>
+      </div>
+      <button class="case-btn" data-box="${b.id}" ${(!isCD && state.keys >= b.price)?'':'disabled'}>
+        ${isCD ? '⏳' : `🔑 ${b.price}`}
+      </button>
+    </div>`;
+  }).join('');
+
+  grid.onclick = (e)=>{ const b = e.target.closest('.case-btn'); if(b && !b.disabled) openBox(b.dataset.box); };
+}
+
 document.getElementById('multiOpenSel').onclick = (e) => {
   const btn = e.target.closest('.multi-btn');
   if(!btn) return;
@@ -823,26 +1159,217 @@ document.getElementById('multiOpenSel').onclick = (e) => {
   renderCases();
 };
 
-/* ============ BUILD ============ */
+/* ============ SHOP ============ */
+document.getElementById('promoBtn').onclick = () => {
+    const code = document.getElementById('promoInput').value.trim().toUpperCase();
+    if(!code) return;
+    if(state.usedPromos.includes(code)) {
+        toast('Этот промокод уже активирован');
+        return;
+    }
+    if(PROMOCODES[code]) {
+        const r = PROMOCODES[code];
+        if(r.coins) state.coins += r.coins;
+        if(r.keys) state.keys += r.keys;
+        state.usedPromos.push(code);
+        save(); updateBalance(); 
+        toast(`Активирован код: +${r.coins} 💵 +${r.keys} 🔑`);
+        document.getElementById('promoInput').value = '';
+    } else {
+        toast('Неверный промокод');
+    }
+};
+
+document.getElementById('exchangeBtn').onclick = () => {
+    const amount = parseInt(document.getElementById('exchangeInput').value);
+    if(isNaN(amount) || amount < 1) { toast('Введите корректное число'); return; }
+    if(state.keys < amount) { toast('Мало ключей'); return; }
+    
+    state.keys -= amount;
+    state.coins += amount * 15000;
+    save(); updateBalance();
+    toast(`Обменяно ${amount} 🔑 на ${(amount*15000).toLocaleString('ru-RU')} 💵`);
+};
+
+/* ============ BOX OPENING ============ */
+function openBox(boxId) {
+    const box = BOXES.find(b => b.id === boxId);
+    if(!box) return;
+    if(state.keys < box.price) { toast('Мало ключей'); return; }
+
+    state.keys -= box.price;
+    updateBalance();
+    
+    const isCar = Math.random() < 0.5;
+    let win = null;
+    if (isCar) {
+        win = { type: 'car', carId: box.carId };
+    } else {
+        const parts = ['secret', 'ultra', 'myth'];
+        const rar = parts[Math.floor(Math.random() * parts.length)];
+        win = { type: 'part', part: pickPart(), rarity: rar, durability: 0 };
+    }
+
+    const modal = document.getElementById('modal');
+    const title = document.getElementById('modalTitle');
+    const rouletteWrap = document.getElementById('rouletteWrap');
+    const roulette = document.getElementById('roulette');
+    const resultEl = document.getElementById('resultText');
+    const closeBtn = document.getElementById('closeBtn');
+    const againBtn = document.getElementById('againBtn');
+    const multiContainer = document.getElementById('multiResultContainer');
+
+    title.textContent = `Открытие: ${box.name}`;
+    resultEl.textContent = '';
+    againBtn.style.display = 'none';
+    closeBtn.disabled = false;
+    multiContainer.style.display = 'none';
+    rouletteWrap.style.display = 'block';
+    resultEl.style.display = 'flex';
+    
+    const fakeItems = Array(30).fill(null).map(() => {
+        return Math.random() < 0.5 ? { type:'car', carId: box.carId } : { type:'part', part: pickPart(), rarity: 'secret', durability: 0 };
+    });
+    fakeItems[25] = win;
+
+    roulette.style.transition = 'none';
+    roulette.style.transform = 'translateX(0)';
+    roulette.innerHTML = fakeItems.map(it=>{
+        if(it.type === 'car') {
+            return `<div class="roulette-item rarity-legend" style="background:#222;"><div class="part-emoji">🏎️</div><div class="nm">Кастом</div></div>`;
+        }
+        const r = RARITIES[it.rarity];
+        return `<div class="roulette-item rarity-${it.rarity}">
+            <div class="part-emoji">${it.part.emoji}</div>
+            <div class="nm" style="color:${r.color}">${it.part.name}</div>
+        </div>`;
+    }).join('');
+
+    modal.classList.add('open');
+    const myToken = ++animToken;
+    void roulette.offsetWidth;
+    const itemW = 110;
+    const wrapW = roulette.parentElement.clientWidth;
+    const target = 25 * itemW - (wrapW/2 - 50);
+    
+    roulette.style.transition = 'transform 4s cubic-bezier(.15,.85,.3,1)';
+    roulette.style.transform = `translateX(-${Math.max(0,target)}px)`;
+
+    function finish() {
+        if(myToken !== animToken) return;
+        
+        if (win.type === 'car') {
+            const carDef = CARS.find(c => c.id === win.carId);
+            const entry = { 
+                carId: carDef.id, 
+                limited: true, 
+                installed: {wheels:{rarity:'ultra', durability:0}, body:{rarity:'ultra', durability:0}, engine:{rarity:'ultra', durability:0}, interior:{rarity:'ultra', durability:0}, optics:{rarity:'ultra', durability:0}, paint:{rarity:'ultra', durability:0}}, 
+                tier: carDef.tier, 
+                rewardedTuning: true, 
+                customColor: null, 
+                tint: 10,
+                exclusive: true
+            };
+            state.garage.push(entry);
+            resultEl.innerHTML = `<span class="part-emoji">🏎️</span><br><b style="color:var(--gold)">Эксклюзивная тачка!</b><br>${carDef.name}`;
+        } else {
+            addPart(win.part.id, win.rarity, win.durability);
+            resultEl.innerHTML = `<span class="part-emoji">${win.part.emoji}</span><br><b style="color:var(--purple)">Топ-деталь!</b><br>${win.part.name}`;
+        }
+
+        const cd = Date.now() + 2 * 60 * 60 * 1000;
+        state.boxCooldowns[box.id] = cd;
+        addLevelProgress(1);
+        save();
+        
+        againBtn.style.display = 'block';
+        againBtn.textContent = 'Закрыть';
+        againBtn.onclick = closeModal;
+        
+        updateBalance(); renderBoxes();
+        animating = false;
+    }
+
+    const onEnd = (e)=>{ if(e.propertyName==='transform'){ roulette.removeEventListener('transitionend', onEnd); finish(); } };
+    roulette.addEventListener('transitionend', onEnd);
+    setTimeout(()=>{ roulette.removeEventListener('transitionend', onEnd); finish(); }, 4500);
+}
+
+// Таймер кулдауна боксов
+setInterval(() => {
+    if(document.getElementById('view-boxes').classList.contains('active')) {
+        renderBoxes();
+    }
+}, 60000); // Обновляем раз в минуту
+
+/* ============ BUILD & TUNING ============ */
 function renderBuild(){
   const panel = document.getElementById('missingPanel');
-  const missing = PART_DEFS.filter(p => !hasPart(p.id));
-  const done = PART_DEFS.length - missing.length;
-  panel.innerHTML = `
-    <h3>Не хватает <span class="count">${done}/${PART_DEFS.length}</span></h3>
-    ${PART_DEFS.map(p=>{
-      const ok = hasPart(p.id);
-      return `<div class="missing-item ${ok?'ok':'no'}">
-        <span class="ic">${p.emoji}</span>
-        <span>${p.name}</span>
-        <span class="qty">${ok?'✓':totalParts(p.id)+'/'+PART_NEEDED}</span>
-      </div>`;
-    }).join('')}
-  `;
-
   const main = document.getElementById('buildMain');
-  const all = hasAllParts();
   const def = currentCarDef();
+
+  if(state.garage.length > 0 && state.activeGarageIdx !== null) {
+      const entry = state.garage[state.activeGarageIdx];
+      const s = calcCarStats(entry);
+      const power = carPowerEntry(entry);
+      const isTopTuned = checkFullTuning(entry);
+
+      main.innerHTML = `
+        <h2>${entry.limited?'★ ':''}${def.name}</h2>
+        <div class="subtitle">Сила: ${power} ${entry.rewardedTuning ? '(Топ-тюнинг 🔑)' : ''}</div>
+        <div class="svg-car-wrap">${buildCarSVG(def, entry)}</div>
+        
+        <div class="stat-row"><div class="stat-row-label">Скорость</div><div class="stat-row-bar"><div class="stat-row-fill" style="width:${Math.min(100,s.speed/2)}%"></div></div><div class="stat-row-val">${s.speed}</div></div>
+        <div class="stat-row"><div class="stat-row-label">Мощность</div><div class="stat-row-bar"><div class="stat-row-fill" style="width:${Math.min(100,s.power/2)}%"></div></div><div class="stat-row-val">${s.power}</div></div>
+        <div class="stat-row"><div class="stat-row-label">Управление</div><div class="stat-row-bar"><div class="stat-row-fill" style="width:${Math.min(100,s.control/2)}%"></div></div><div class="stat-row-val">${s.control}</div></div>
+        
+        <div class="build-actions" style="margin-top:20px;">
+          <button class="action-btn" id="customizeBtn">🎨 Кастомизация</button>
+          ${(isTopTuned && !entry.rewardedTuning) ? `<button class="action-btn primary" id="claimTopTuneBtn">Забрать 10 🔑</button>` : ''}
+          <button class="action-btn danger" id="sellGarageBtn">Слить машину</button>
+        </div>
+      `;
+      
+      const cb = document.getElementById('customizeBtn');
+      if(cb) cb.onclick = () => showCustomizationModal(state.activeGarageIdx);
+
+      const ct = document.getElementById('claimTopTuneBtn');
+      if(ct) ct.onclick = () => {
+          entry.rewardedTuning = true;
+          state.keys += 10;
+          save(); updateBalance(); renderBuild();
+          toast('+10 🔑 за топ-тюнинг!');
+      };
+      document.getElementById('sellGarageBtn').onclick = () => sellGarageCar(state.activeGarageIdx);
+
+      panel.innerHTML = `<h3>Установленные детали</h3>`;
+      const grid = document.getElementById('partsGrid');
+      grid.innerHTML = PART_DEFS.map(p=>{
+        const inst = entry.installed ? entry.installed[p.id] : null;
+        let instText = '<b>Пусто</b>';
+        if (inst) {
+            const wear = (inst.rarity !== 'common' && inst.rarity !== 'rare' && inst.durability > 0) ? ` (Износ: ${inst.durability}%)` : '';
+            instText = `<b style="color:${RARITIES[inst.rarity].color}">${RARITIES[inst.rarity].name}${wear}</b>`;
+        }
+        const invCount = totalParts(p.id);
+        
+        return `<div class="part-card ${inst ? 'installed' : ''}">
+          <div class="part-emoji-big">${p.emoji}</div>
+          <div class="part-name">${p.name}</div>
+          <div class="part-count">
+            ${instText}
+            <br><span style="font-size:10px">В инвентаре: ${invCount}</span>
+          </div>
+          <button class="part-dissasemble" data-tune="${p.id}" ${invCount>0?'':'disabled'}>Заменить</button>
+        </div>`;
+      }).join('');
+      
+      grid.onclick = (e) => {
+          const b = e.target.closest('[data-tune]');
+          if(b && !b.disabled) showTuningModal(state.activeGarageIdx, b.dataset.tune);
+      };
+      return;
+  }
 
   if(state.pendingChoice != null){
     const entry = state.garage[state.pendingChoice];
@@ -868,6 +1395,21 @@ function renderBuild(){
     }
   }
 
+  const all = PART_DEFS.every(p => totalParts(p.id) >= 1);
+  const done = PART_DEFS.filter(p => totalParts(p.id) >= 1).length;
+  
+  panel.innerHTML = `
+    <h3>Сборка <span class="count">${done}/${PART_DEFS.length}</span></h3>
+    ${PART_DEFS.map(p=>{
+      const ok = totalParts(p.id) >= 1;
+      return `<div class="missing-item ${ok?'ok':'no'}">
+        <span class="ic">${p.emoji}</span>
+        <span>${p.name}</span>
+        <span class="qty">${ok?'✓':totalParts(p.id)+'/1'}</span>
+      </div>`;
+    }).join('')}
+  `;
+
   let hero = '';
   if(all){
     hero = `
@@ -891,12 +1433,12 @@ function renderBuild(){
   const grid = document.getElementById('partsGrid');
   grid.innerHTML = PART_DEFS.map(p=>{
     const totalP = totalParts(p.id);
-    const have = totalP >= PART_NEEDED;
+    const have = totalP >= 1;
     const bestR = bestRarityOf(p.id);
     return `<div class="part-card ${have?'have':'missing'}">
       <div class="part-emoji-big">${p.emoji}</div>
       <div class="part-name">${p.name}</div>
-      <div class="part-count"><b>${totalP}</b> / ${PART_NEEDED}
+      <div class="part-count"><b>${totalP}</b> / 1
         ${bestR?`<br><span style="font-size:10px;color:${RARITIES[bestR].color}">${RARITIES[bestR].name}</span>`:''}</div>
       <button class="part-dissasemble" data-dismantle="${p.id}" ${totalP>0?'':'disabled'}>Разобрать</button>
     </div>`;
@@ -908,6 +1450,81 @@ function renderBuild(){
   updateBuildBadge();
 }
 
+function showCustomizationModal(garageIdx) {
+    const entry = state.garage[garageIdx];
+    if(!entry) return;
+
+    const modal = document.getElementById('dismantleModal');
+    const title = document.getElementById('dismantleTitle');
+    const list = document.getElementById('dismantleList');
+    title.textContent = `Кастомизация`;
+    
+    let html = `
+        <div style="margin-bottom:12px; font-weight:600;">Перекраска (50 000 💵)</div>
+        <div class="color-grid">
+            <div class="color-swatch" style="background:#ef4444;" data-color="#ef4444"></div>
+            <div class="color-swatch" style="background:#3b82f6;" data-color="#3b82f6"></div>
+            <div class="color-swatch" style="background:#a855f7;" data-color="#a855f7"></div>
+            <div class="color-swatch" style="background:#eab308;" data-color="#eab308"></div>
+            <div class="color-swatch" style="background:#22c55e;" data-color="#22c55e"></div>
+            <div class="color-swatch" style="background:#ffffff;" data-color="#ffffff"></div>
+            <div class="color-swatch" style="background:#000000;" data-color="#000000"></div>
+            <div class="color-swatch" style="background:#ff00ff;" data-color="#ff00ff"></div>
+            <div class="color-swatch" style="background:#00ffff;" data-color="#00ffff"></div>
+            <div class="color-swatch" style="background:#ff7a00;" data-color="#ff7a00"></div>
+        </div>
+        <div style="margin-bottom:12px; margin-top:20px; font-weight:600;">Тонировка</div>
+        <div class="dismantle-item" style="margin-bottom:4px;">
+            <span>75% видимости</span>
+            <button data-tint="75" data-price="20000">20 000 💵</button>
+        </div>
+        <div class="dismantle-item" style="margin-bottom:4px;">
+            <span>50% видимости</span>
+            <button data-tint="50" data-price="50000">50 000 💵</button>
+        </div>
+        <div class="dismantle-item" style="margin-bottom:4px;">
+            <span>25% видимости</span>
+            <button data-tint="25" data-price="100000">100 000 💵</button>
+        </div>
+        <div class="dismantle-item" style="margin-bottom:4px;">
+            <span>10% видимости</span>
+            <button data-tint="10" data-price="150000">150 000 💵</button>
+        </div>
+        <div class="dismantle-item" style="margin-bottom:4px;">
+            <span>5% видимости</span>
+            <button data-tint="5" data-price="200000">200 000 💵</button>
+        </div>
+    `;
+    
+    list.innerHTML = html;
+
+    list.onclick = (e) => {
+        const colorBtn = e.target.closest('[data-color]');
+        if(colorBtn) {
+            if(state.coins < 50000) { toast('Мало монет (нужно 50 000)'); return; }
+            state.coins -= 50000;
+            entry.customColor = colorBtn.dataset.color;
+            save(); updateBalance(); renderBuild(); renderGarage();
+            toast('Машина перекрашена!');
+            closeDismantleModal();
+            return;
+        }
+
+        const tintBtn = e.target.closest('[data-tint]');
+        if(tintBtn) {
+            const price = parseInt(tintBtn.dataset.price);
+            if(state.coins < price) { toast(`Мало монет (нужно ${price.toLocaleString('ru-RU')})`); return; }
+            state.coins -= price;
+            entry.tint = parseInt(tintBtn.dataset.tint);
+            save(); updateBalance(); renderBuild(); renderGarage();
+            toast('Тонировка установлена!');
+            closeDismantleModal();
+            return;
+        }
+    };
+    modal.classList.add('open');
+}
+
 function showDismantleModal(partId){
   const modal = document.getElementById('dismantleModal');
   const title = document.getElementById('dismantleTitle');
@@ -916,61 +1533,140 @@ function showDismantleModal(partId){
   title.textContent = `${partDef.name}`;
   
   const parts = state.parts[partId] || {};
-  const rarities = ['myth','legend','epic','rare','common'];
+  const rarities = ['ultra','secret','myth','legend','epic','rare','common'];
   
   let html = '';
   rarities.forEach(r => {
-    const count = parts[r] || 0;
-    if(count > 0){
-      const price = DISMANTLE_PRICE[r];
-      html += `<div class="dismantle-item">
-        <span>${RARITIES[r].name} <span class="rar-name">x${count}</span></span>
-        <button data-sell-part="${partId}" data-sell-rarity="${r}" data-sell-price="${price}">Продать (💵${price})</button>
-      </div>`;
+    if (parts[r]) {
+        Object.keys(parts[r]).forEach(dur => {
+            const count = parts[r][dur];
+            if (count > 0) {
+                const price = getPartPrice(r, parseInt(dur));
+                const wearText = (r !== 'common' && r !== 'rare' && dur > 0) ? ` (Износ: ${dur}%)` : '';
+                html += `<div class="dismantle-item">
+                  <span style="color:${RARITIES[r].color}">${RARITIES[r].name}${wearText} <span class="rar-name">x${count}</span></span>
+                  <button data-sell-part="${partId}" data-sell-rarity="${r}" data-sell-dur="${dur}" data-sell-price="${price}">Продать (💵${price.toLocaleString('ru-RU')})</button>
+                </div>`;
+            }
+        });
     }
   });
   
   if(!html) html = '<div style="text-align:center;color:var(--text-muted);padding:20px;">Нет деталей</div>';
   list.innerHTML = html;
   
-  list.querySelectorAll('[data-sell-part]').forEach(btn => {
-    btn.onclick = () => {
-      const pid = btn.dataset.sellPart;
-      const rar = btn.dataset.sellRarity;
-      const price = parseInt(btn.dataset.sellPrice);
+  list.onclick = (e) => {
+    const btn = e.target.closest('[data-sell-part]');
+    if(!btn) return;
+    const pid = btn.dataset.sellPart;
+    const rar = btn.dataset.sellRarity;
+    const dur = btn.dataset.sellDur;
+    const price = parseInt(btn.dataset.sellPrice);
+    
+    if(state.parts[pid] && state.parts[pid][rar] && state.parts[pid][rar][dur] > 0){
+      state.parts[pid][rar][dur]--;
+      if(state.parts[pid][rar][dur] <= 0) delete state.parts[pid][rar][dur];
+      if(Object.keys(state.parts[pid][rar]).length === 0) delete state.parts[pid][rar];
       
-      if(state.parts[pid] && state.parts[pid][rar] > 0){
-        state.parts[pid][rar]--;
-        if(state.parts[pid][rar] <= 0) delete state.parts[pid][rar];
-        state.coins += price;
-        save(); updateBalance(); renderBuild(); renderCases();
-        toast(`+${price} 💵`);
-        closeDismantleModal();
-      }
-    };
-  });
+      state.coins += price;
+      save(); updateBalance(); renderBuild(); renderCases();
+      toast(`+${price.toLocaleString('ru-RU')} 💵`);
+      closeDismantleModal();
+    }
+  };
   modal.classList.add('open');
 }
 function closeDismantleModal(){ document.getElementById('dismantleModal').classList.remove('open'); }
 document.getElementById('dismantleCloseBtn').onclick = closeDismantleModal;
 
-function assembleCar(){
-  if(!hasAllParts()){ toast('Не все детали собраны'); return; }
-  const def = currentCarDef();
-  const isLimited = Math.random() < LIMITED_CHANCE;
-  const buildRarities = {};
-  PART_DEFS.forEach(p=>{
-    const parts = state.parts[p.id] || {};
-    for(const r of ['common','rare','epic','legend','myth']){
-      if((parts[r]||0) > 0){
-        parts[r]--; if(parts[r]<=0) delete parts[r];
-        buildRarities[p.id] = r;
-        break;
-      }
+function showTuningModal(garageIdx, partId) {
+  const entry = state.garage[garageIdx];
+  if(!entry) return;
+  if(!entry.installed) entry.installed = {};
+
+  const modal = document.getElementById('dismantleModal');
+  const title = document.getElementById('dismantleTitle');
+  const list = document.getElementById('dismantleList');
+  const partDef = PART_DEFS.find(p => p.id === partId);
+  title.textContent = `Установка: ${partDef.name}`;
+  
+  const parts = state.parts[partId] || {};
+  const rarities = ['ultra','secret','myth','legend','epic','rare','common'];
+  
+  let html = '';
+  rarities.forEach(r => {
+    if (parts[r]) {
+        Object.keys(parts[r]).forEach(dur => {
+            const count = parts[r][dur];
+            if (count > 0) {
+                const bonus = getPartBonus(r, parseInt(dur));
+                const wearText = (r !== 'common' && r !== 'rare' && dur > 0) ? ` (Износ: ${dur}%)` : '';
+                html += `<div class="dismantle-item">
+                  <span style="color:${RARITIES[r].color}">${RARITIES[r].name}${wearText} (+${bonus}%)</span>
+                  <button data-install-part="${partId}" data-install-rarity="${r}" data-install-dur="${dur}">Установить</button>
+                </div>`;
+            }
+        });
     }
   });
   
-  const entry = { carId: def.id, limited: isLimited, level: 1, buildRarities, tier: def.tier };
+  if(!html) html = '<div style="text-align:center;color:var(--text-muted);padding:20px;">Нет доступных деталей</div>';
+  list.innerHTML = html;
+  
+  list.onclick = (e) => {
+    const btn = e.target.closest('[data-install-part]');
+    if(!btn) return;
+    const rar = btn.dataset.installRarity;
+    const dur = btn.dataset.installDur;
+    
+    if(state.parts[partId] && state.parts[partId][rar] && state.parts[partId][rar][dur] > 0){
+      state.parts[partId][rar][dur]--;
+      if(state.parts[partId][rar][dur] <= 0) delete state.parts[partId][rar][dur];
+      if(Object.keys(state.parts[partId][rar]).length === 0) delete state.parts[partId][rar];
+      
+      const oldInst = entry.installed[partId];
+      if(oldInst && oldInst.rarity) {
+          addPart(partId, oldInst.rarity, oldInst.durability); 
+      }
+      
+      entry.installed[partId] = { rarity: rar, durability: parseInt(dur) };
+      entry.rewardedTuning = false;
+      save(); renderBuild(); renderGarage();
+      toast(`Установлено: ${RARITIES[rar].name}`);
+      closeDismantleModal();
+    }
+  };
+  modal.classList.add('open');
+}
+
+function assembleCar(){
+  const all = PART_DEFS.every(p => totalParts(p.id) >= 1);
+  if(!all){ toast('Не все детали собраны'); return; }
+  
+  const def = currentCarDef();
+  const isLimited = Math.random() < LIMITED_CHANCE;
+  const installed = {};
+  
+  PART_DEFS.forEach(p=>{
+    const parts = state.parts[p.id] || {};
+    let found = false;
+    for(const r of ['common','rare','epic','legend','myth','secret','ultra']){
+      if (parts[r]) {
+          for (const dur in parts[r]) {
+              if (parts[r][dur] > 0) {
+                  parts[r][dur]--;
+                  if (parts[r][dur] <= 0) delete parts[r][dur];
+                  installed[p.id] = { rarity: r, durability: parseInt(dur) };
+                  found = true;
+                  break;
+              }
+          }
+      }
+      if (found) break;
+    }
+  });
+  
+  const entry = { carId: def.id, limited: isLimited, installed, tier: def.tier, rewardedTuning: false, customColor: null, tint: 10 };
   state.garage.push(entry);
   const newIdx = state.garage.length - 1;
   
@@ -1014,8 +1710,9 @@ function updateBuildBadge(){
   const b = document.getElementById('buildBadge');
   if(!b) return;
   if(state.pendingChoice != null){ b.textContent='!'; b.style.display='flex'; return; }
-  if(hasAllParts()){ b.textContent='!'; b.style.display='flex'; return; }
-  const missing = PART_DEFS.filter(p=>!hasPart(p.id)).length;
+  const all = PART_DEFS.every(p => totalParts(p.id) >= 1);
+  if(all){ b.textContent='!'; b.style.display='flex'; return; }
+  const missing = PART_DEFS.filter(p=> totalParts(p.id) < 1).length;
   if(missing < PART_DEFS.length){ b.textContent=missing; b.style.display='flex'; }
   else b.style.display='none';
 }
@@ -1045,23 +1742,22 @@ function renderGarage(){
   const idx = Math.max(0, Math.min(state.activeGarageIdx, state.garage.length-1));
   const entry = state.garage[idx];
   const def = CARS.find(c=>c.id === entry.carId) || CARS[0];
-  const s = carStats(entry);
+  const s = calcCarStats(entry);
   const power = carPowerEntry(entry);
-  const canUpgrade = hasAnyPart();
-  const sellPrice = entry.limited ? LIMITED_SELL_PRICE : (1000 + (entry.level-1)*500);
+  const sellPrice = entry.limited ? (def.exclusive ? def.tier * 5000000 : LIMITED_SELL_PRICE) : (1000 + (def.tier * 5000));
 
   wrap.innerHTML = `
     <div class="garage-hero">
       <h2>${entry.limited?'★ ':''}${def.name}</h2>
-      <div class="subtitle">Уровень ${entry.level} · Сила ${power}</div>
+      <div class="subtitle">Сила: ${power}</div>
       ${selector}
       <div class="svg-car-wrap">${buildCarSVG(def, entry)}</div>
-      <div class="stat-row"><div class="stat-row-label">Скорость</div><div class="stat-row-bar"><div class="stat-row-fill" style="width:${Math.min(100,s.speed)}%"></div></div><div class="stat-row-val">${s.speed}</div></div>
-      <div class="stat-row"><div class="stat-row-label">Мощность</div><div class="stat-row-bar"><div class="stat-row-fill" style="width:${Math.min(100,s.power)}%"></div></div><div class="stat-row-val">${s.power}</div></div>
-      <div class="stat-row"><div class="stat-row-label">Управление</div><div class="stat-row-bar"><div class="stat-row-fill" style="width:${Math.min(100,s.control)}%"></div></div><div class="stat-row-val">${s.control}</div></div>
+      <div class="stat-row"><div class="stat-row-label">Скорость</div><div class="stat-row-bar"><div class="stat-row-fill" style="width:${Math.min(100,s.speed/2)}%"></div></div><div class="stat-row-val">${s.speed}</div></div>
+      <div class="stat-row"><div class="stat-row-label">Мощность</div><div class="stat-row-bar"><div class="stat-row-fill" style="width:${Math.min(100,s.power/2)}%"></div></div><div class="stat-row-val">${s.power}</div></div>
+      <div class="stat-row"><div class="stat-row-label">Управление</div><div class="stat-row-bar"><div class="stat-row-fill" style="width:${Math.min(100,s.control/2)}%"></div></div><div class="stat-row-val">${s.control}</div></div>
       <div class="build-actions" style="margin-top:20px;">
-        <button class="action-btn" id="upgradeGarageBtn" ${canUpgrade?'':'disabled'}>Прокачать</button>
-        <button class="action-btn ${entry.limited?'primary':'danger'}" id="sellGarageBtn">Слить за 💵 ${sellPrice.toLocaleString('ru-RU')}</button>
+        <button class="action-btn primary" id="tuneGarageBtn">Тюнинг</button>
+        <button class="action-btn danger" id="sellGarageBtn">Слить за 💵 ${sellPrice.toLocaleString('ru-RU')}</button>
       </div>
     </div>`;
 
@@ -1071,36 +1767,23 @@ function renderGarage(){
       save(); renderGarage(); updateRaceInfo();
     };
   });
-  const ub = document.getElementById('upgradeGarageBtn');
-  if(ub) ub.onclick = ()=> upgradeGarageCar(idx);
+  const tb = document.getElementById('tuneGarageBtn');
+  if(tb) tb.onclick = ()=> {
+    document.querySelectorAll('.tab').forEach(t=>t.classList.remove('active'));
+    document.querySelectorAll('.view').forEach(v=>v.classList.remove('active'));
+    document.querySelector('.tab[data-view="build"]').classList.add('active');
+    document.getElementById('view-build').classList.add('active');
+    renderBuild();
+  };
   const sb = document.getElementById('sellGarageBtn');
   if(sb) sb.onclick = ()=> sellGarageCar(idx);
-}
-
-function upgradeGarageCar(idx){
-  const entry = state.garage[idx];
-  if(!entry) return;
-  if(!hasAnyPart()){ toast('Нет деталей'); return; }
-  outer:
-  for(const r of ['common','rare','epic','legend','myth']){
-    for(const p of PART_DEFS){
-      const parts = state.parts[p.id] || {};
-      if((parts[r]||0) > 0){
-        parts[r]--; if(parts[r]<=0) delete parts[r];
-        break outer;
-      }
-    }
-  }
-  entry.level++;
-  save(); renderBuild(); renderGarage();
-  toast(`Уровень ${entry.level}`);
 }
 
 function sellGarageCar(idx){
   const entry = state.garage[idx];
   if(!entry) return;
   const def = CARS.find(c=>c.id === entry.carId);
-  const price = entry.limited ? LIMITED_SELL_PRICE : (1000 + (entry.level-1)*500);
+  const price = entry.limited ? (def.exclusive ? def.tier * 5000000 : LIMITED_SELL_PRICE) : (1000 + (def.tier * 5000));
   
   state.coins += price;
   state.garage.splice(idx, 1);
@@ -1184,18 +1867,20 @@ function openCase(caseId){
       isFinished = true;
       
       skipBtn.style.display = 'none';
-      addPart(wins[0].part.id, wins[0].rarity);
+      addPart(wins[0].part.id, wins[0].rarity, wins[0].durability);
       wins[0].claimed = true;
       addQuestProgress('cases', 1);
       addLevelProgress(1);
       save();
       
       const r = RARITIES[wins[0].rarity];
-      const disPrice = DISMANTLE_PRICE[wins[0].rarity];
+      const disPrice = getPartPrice(wins[0].rarity, wins[0].durability);
+      const wearText = (wins[0].rarity !== 'common' && wins[0].rarity !== 'rare' && wins[0].durability > 0) ? `<br><span style="color:var(--red);font-size:12px;">Износ: ${wins[0].durability}%</span>` : '';
       
       resultEl.innerHTML = `<span class="part-emoji">${wins[0].part.emoji}</span>
         <span style="color:${r.color}">${wins[0].part.name}</span>
-        <span style="color:var(--text-muted);font-size:12px">${r.name}</span>`;
+        <span style="color:var(--text-muted);font-size:12px">${r.name}</span>
+        ${wearText}`;
         
       againBtn.style.display = 'block';
       againBtn.textContent = 'Ещё раз';
@@ -1204,16 +1889,18 @@ function openCase(caseId){
       
       const sellBtn = document.createElement('button');
       sellBtn.className = 'btn-primary btn-sell dynamic-sell-btn';
-      sellBtn.textContent = `Продать за ${disPrice} 💵`;
+      sellBtn.textContent = `Продать за ${disPrice.toLocaleString('ru-RU')} 💵`;
       sellBtn.onclick = () => {
         const w = wins[0];
-        if(state.parts[w.part.id] && state.parts[w.part.id][w.rarity] > 0){
-          state.parts[w.part.id][w.rarity]--;
-          if(state.parts[w.part.id][w.rarity] <= 0) delete state.parts[w.part.id][w.rarity];
+        if(state.parts[w.part.id] && state.parts[w.part.id][w.rarity] && state.parts[w.part.id][w.rarity][w.durability] > 0){
+          state.parts[w.part.id][w.rarity][w.durability]--;
+          if(state.parts[w.part.id][w.rarity][w.durability] <= 0) delete state.parts[w.part.id][w.rarity][w.durability];
+          if(Object.keys(state.parts[w.part.id][w.rarity]).length === 0) delete state.parts[w.part.id][w.rarity];
+          
           state.coins += disPrice;
           w.sold = true;
           save(); updateBalance(); renderBuild(); renderGarage(); renderCases();
-          toast(`+${disPrice} 💵`);
+          toast(`+${disPrice.toLocaleString('ru-RU')} 💵`);
           sellBtn.remove();
           resultEl.innerHTML += `<br><span style="color:var(--red);font-size:12px;">Продано</span>`;
         }
@@ -1243,13 +1930,16 @@ function openCase(caseId){
     let html = `<div style="font-weight:600;font-size:14px;margin-bottom:12px;color:var(--text-muted)">Выпало (${count}):</div><div class="multi-result-grid">`;
     wins.forEach((w, i) => {
       const r = RARITIES[w.rarity];
-      const price = DISMANTLE_PRICE[w.rarity];
-      html += `<div class="multi-result-item">
+      const price = getPartPrice(w.rarity, w.durability);
+      const wearText = (w.rarity !== 'common' && w.rarity !== 'rare' && w.durability > 0) ? `<div style="font-size:10px;color:var(--red)">Износ: ${w.durability}%</div>` : '';
+      
+      html += `<div class="multi-result-item rarity-${w.rarity}">
         <div class="emoji">${w.part.emoji}</div>
         <div class="name" style="color:${r.color}">${w.part.name}</div>
-        <button data-sell-idx="${i}">Продать ${price}</button>
+        ${wearText}
+        <button data-sell-idx="${i}">Продать ${price.toLocaleString('ru-RU')}</button>
       </div>`;
-      addPart(w.part.id, w.rarity);
+      addPart(w.part.id, w.rarity, w.durability);
       w.claimed = true;
     });
     html += `</div>`;
@@ -1263,14 +1953,16 @@ function openCase(caseId){
       btn.onclick = () => {
         const idx = parseInt(btn.dataset.sellIdx);
         const w = wins[idx];
-        const price = DISMANTLE_PRICE[w.rarity];
-        if(state.parts[w.part.id] && state.parts[w.part.id][w.rarity] > 0){
-          state.parts[w.part.id][w.rarity]--;
-          if(state.parts[w.part.id][w.rarity] <= 0) delete state.parts[w.part.id][w.rarity];
+        const price = getPartPrice(w.rarity, w.durability);
+        if(state.parts[w.part.id] && state.parts[w.part.id][w.rarity] && state.parts[w.part.id][w.rarity][w.durability] > 0){
+          state.parts[w.part.id][w.rarity][w.durability]--;
+          if(state.parts[w.part.id][w.rarity][w.durability] <= 0) delete state.parts[w.part.id][w.rarity][w.durability];
+          if(Object.keys(state.parts[w.part.id][w.rarity]).length === 0) delete state.parts[w.part.id][w.rarity];
+          
           state.coins += price;
           w.sold = true;
           save(); updateBalance(); renderBuild(); renderGarage(); renderCases();
-          toast(`+${price} 💵`);
+          toast(`+${price.toLocaleString('ru-RU')} 💵`);
           btn.disabled = true;
           btn.textContent = 'Продано';
           btn.style.opacity = '0.3';
@@ -1299,7 +1991,7 @@ function closeModal(){
 document.getElementById('closeBtn').addEventListener('click', closeModal);
 document.getElementById('modal').addEventListener('click', (e)=>{ if(e.target.id === 'modal') closeModal(); });
 
-/* ================= RACE ================= */
+/* ================= RACE (DRAG) ================= */
 function getBetValue(){
   const inp = document.getElementById('betInput');
   let v = parseInt(inp.value) || 0;
@@ -1318,7 +2010,7 @@ function renderRaceCarSelector(){
     const active = i === state.selectedRaceIdx;
     const lim = e.limited ? 'limited' : '';
     return `<div class="race-car-chip ${active?'active':''} ${lim}" data-race-idx="${i}">
-      ${d.name}${e.limited?' ★':''}
+      ${d.name}${e.limited?' ★':''} (${carPowerEntry(e)})
     </div>`;
   }).join('');
   chips.onclick = (e)=>{
@@ -1341,20 +2033,11 @@ function updateRaceInfo(){
   const def = CARS.find(c=>c.id === entry.carId) || CARS[0];
   const bet = getBetValue();
   const myPow = carPowerEntry(entry);
-  const minBot = Math.max(20, Math.round(myPow * 0.85));
-  const maxBot = Math.round(myPow * 1.15);
-  const avgBot = Math.round((minBot + maxBot) / 2);
-  let chance;
-  if(myPow >= avgBot * 1.15) chance = 90;
-  else if(myPow >= avgBot * 1.05) chance = 70;
-  else if(myPow >= avgBot * 0.95) chance = 50;
-  else if(myPow >= avgBot * 0.85) chance = 30;
-  else chance = 10;
+  const s = calcCarStats(entry);
+  
   info.innerHTML = `
-    <div class="row"><span>Машина:</span><span class="val">${def.name} (${myPow})</span></div>
-    <div class="row"><span>Бот:</span><span class="val">${minBot}–${maxBot}</span></div>
+    <div class="row"><span>Машина:</span><span class="val">${def.name} (Скор: ${s.speed}, Сила: ${myPow})</span></div>
     <div class="row"><span>Ставка:</span><span class="val">💵 ${bet}</span></div>
-    <div class="row"><span>Шанс:</span><span class="val">~${chance}%</span></div>
     <div class="row"><span>Выигрыш:</span><span class="val">💵 ${bet*2}</span></div>
   `;
   document.getElementById('raceBtn').disabled = bet > state.coins || bet < 10 || state.coins < 10;
@@ -1367,8 +2050,9 @@ document.getElementById('quickBets').addEventListener('click', (e)=>{
   inp.value = btn.dataset.bet === 'all' ? state.coins : Math.min(+btn.dataset.bet, state.coins);
   updateRaceInfo();
 });
+
 document.getElementById('raceBtn').addEventListener('click', ()=>{
-  if(state.garage.length === 0){ document.getElementById('raceResult').innerHTML = 'Нет машины'; return; }
+  if(state.garage.length === 0){ toast('Нет машины'); return; }
   const entry = state.garage[state.selectedRaceIdx] || state.garage[0];
   const def = CARS.find(c=>c.id === entry.carId) || CARS[0];
   const bet = getBetValue();
@@ -1376,34 +2060,73 @@ document.getElementById('raceBtn').addEventListener('click', ()=>{
   if(bet < 10){ toast('Минимум 10'); return; }
 
   state.coins -= bet; updateBalance();
-  const result = document.getElementById('raceResult');
-  const btn = document.getElementById('raceBtn');
-  result.innerHTML = 'Заезд...'; btn.disabled = true;
+  document.getElementById('raceBtn').disabled = true;
+  document.getElementById('raceResult').innerHTML = '';
+  
+  const myPow = carPowerEntry(entry);
+  const botPow = Math.round(myPow * (0.8 + Math.random() * 0.4));
+  const myStats = calcCarStats(entry);
+  const botStats = { speed: Math.round(myStats.speed * (0.9 + Math.random() * 0.2)) };
 
+  const track = document.getElementById('dragTrack');
+  const car1 = document.getElementById('dragCar1');
+  const car2 = document.getElementById('dragCar2');
+  const status = document.getElementById('dragStatus');
+  
+  track.style.display = 'block';
+  
+  const botEntry = { carId: CARS[Math.floor(Math.random() * CARS.length)].id, installed: {wheels:{rarity:'common', durability:0}, body:{rarity:'common', durability:0}, engine:{rarity:'common', durability:0}, interior:{rarity:'common', durability:0}, optics:{rarity:'common', durability:0}, paint:{rarity:'common', durability:0}} };
+  car1.innerHTML = buildCarSVG(def, entry, true) + `<div class="drag-label">Вы (${myPow})</div>`;
+  car2.innerHTML = buildCarSVG(CARS.find(c=>c.id === botEntry.carId), botEntry, true) + `<div class="drag-label">Бот (${botPow})</div>`;
+  
+  car1.style.transition = 'none'; car1.style.left = '0';
+  car2.style.transition = 'none'; car2.style.left = '0';
+  
+  void car1.offsetWidth;
+  
+  status.textContent = '3...';
+  
+  setTimeout(()=>{ status.textContent = '2...'; }, 1000);
+  setTimeout(()=>{ status.textContent = '1...'; }, 2000);
   setTimeout(()=>{
-    const myPow = carPowerEntry(entry);
-    const minBot = Math.max(20, Math.round(myPow * 0.85));
-    const maxBot = Math.round(myPow * 1.15);
-    const botPow = minBot + Math.floor(Math.random() * (maxBot - minBot + 1));
-    const myScore = myPow * (1 + (Math.random()*2-1)*0.12);
-    const botScore = botPow * (1 + (Math.random()*2-1)*0.12);
-    const win = myScore > botScore;
-    if(win){
-      const winAmount = bet * 2;
-      state.coins += winAmount;
-      addQuestProgress('wins', 1);
-      result.innerHTML = `<span style="color:var(--green);font-weight:700">Победа!</span><br>
-        ${def.name} (${myPow}) vs Бот (${botPow})<br>
-        <b style="color:var(--green)">+${winAmount} 💵</b>`;
+    status.textContent = 'ПОЕХАЛИ!';
+    car1.style.transition = 'left 3s linear';
+    car2.style.transition = 'left 3s linear';
+    
+    const win = myPow >= botPow;
+    
+    let p1 = 0, p2 = 0;
+    if(win) {
+      p1 = 100;
+      p2 = 80 + (Math.random() * 15);
     } else {
-      result.innerHTML = `<span style="color:var(--red);font-weight:700">Поражение</span><br>
-        ${def.name} (${myPow}) vs Бот (${botPow})<br>
-        <b style="color:var(--red)">-${bet} 💵</b>`;
+      p1 = 80 + (Math.random() * 15);
+      p2 = 100;
     }
-    save(); updateBalance(); renderGarage(); renderCases();
-    btn.disabled = false;
-    updateRaceInfo();
-  }, 1200);
+    
+    car1.style.left = `calc(${p1}% - 80px)`;
+    car2.style.left = `calc(${p2}% - 80px)`;
+
+    setTimeout(()=>{
+      track.style.display = 'none';
+      const result = document.getElementById('raceResult');
+      if(win){
+        const winAmount = bet * 2;
+        state.coins += winAmount;
+        addQuestProgress('wins', 1);
+        result.innerHTML = `<span style="color:var(--green);font-weight:700">Победа!</span><br>
+          ${def.name} (${myPow}) vs Бот (${botPow})<br>
+          <b style="color:var(--green)">+${winAmount.toLocaleString('ru-RU')} 💵</b>`;
+      } else {
+        result.innerHTML = `<span style="color:var(--red);font-weight:700">Поражение</span><br>
+          ${def.name} (${myPow}) vs Бот (${botPow})<br>
+          <b style="color:var(--red)">-${bet.toLocaleString('ru-RU')} 💵</b>`;
+      }
+      save(); updateBalance(); renderGarage(); renderCases();
+      document.getElementById('raceBtn').disabled = false;
+      updateRaceInfo();
+    }, 3200);
+  }, 3000);
 });
 
 /* ================= TABS ================= */
@@ -1415,8 +2138,10 @@ document.querySelectorAll('.tab').forEach(tab=>{
     document.getElementById('view-'+tab.dataset.view).classList.add('active');
     if(tab.dataset.view === 'garage') renderGarage();
     if(tab.dataset.view === 'cases')  renderCases();
+    if(tab.dataset.view === 'boxes')  renderBoxes();
     if(tab.dataset.view === 'build')  renderBuild();
     if(tab.dataset.view === 'race')   updateRaceInfo();
+    if(tab.dataset.view === 'shop')   { /* Магазин рендерится статично */ }
     if(tab.dataset.view === 'quests'){ renderQuests(); updateQuestBadge(); }
   });
 });
